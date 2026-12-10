@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FraudShield — Admin Compliance &amp; Audit Report</title>
+    <link rel="stylesheet" th:href="@{/assets/app.css}" />
+</head>
+<body class="report-body">
+<div class="report-container">
+    <header class="report-header">
+        <div>
+            <p class="report-kicker">Thymeleaf Server-Rendered Compliance Report</p>
+            <h1>Transaction Fraud &amp; Audit Log Report</h1>
+            <p class="report-subtitle">AES-256-GCM Encrypted Storage &bull; Real-Time Rule Engine &bull; Spring Data JPA</p>
+        </div>
+        <div class="report-actions">
+            <a href="/api/admin/transactions/export" class="btn btn-secondary">Export Txns CSV</a>
+            <a href="/api/admin/audit-logs/export" class="btn btn-secondary">Export Audit CSV</a>
+            <a href="/" class="btn btn-secondary">Back to Dashboard</a>
+            <button onclick="window.print()" class="btn btn-primary">Print Report</button>
+        </div>
+    </header>
+
+    <section class="stats-grid">
+        <div class="stat-box">
+            <span>Total Transactions</span>
+            <strong th:text="${summary.totalTransactions}">0</strong>
+        </div>
+        <div class="stat-box">
+            <span>Flagged Transactions</span>
+            <strong class="text-danger" th:text="${summary.flagged}">0</strong>
+        </div>
+        <div class="stat-box">
+            <span>Median API Latency</span>
+            <strong class="text-success" th:text="${metrics.medianApiLatencyMs} + ' ms'">0 ms</strong>
+        </div>
+        <div class="stat-box">
+            <span>Avg Fraud Check Time</span>
+            <strong class="text-info" th:text="${summary.averageEvaluationTimeMs} + ' ms'">0 ms</strong>
+        </div>
+    </section>
+
+    <section class="report-section">
+        <h2>Recent Evaluated Transactions</h2>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Ref</th>
+                    <th>User</th>
+                    <th>Amount</th>
+                    <th>Location</th>
+                    <th>Card (Masked)</th>
+                    <th>Risk Score</th>
+                    <th>Triggered Rules</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="txn : ${transactions}">
+                    <td th:text="${txn.transactionRef}">TXN-0001</td>
+                    <td th:text="${txn.username}">Alice</td>
+                    <td th:text="'$' + ${#numbers.formatDecimal(txn.amount, 1, 2)}">$100.00</td>
+                    <td th:text="${txn.location}">USA</td>
+                    <td th:text="${txn.maskedCardNumber}">****-4242</td>
+                    <td th:text="${txn.riskScore} + '/100'">0/100</td>
+                    <td th:text="${#lists.isEmpty(txn.triggeredRules) ? 'None' : #strings.listJoin(txn.triggeredRules, ', ')}">None</td>
+                    <td>
+                        <span th:class="'badge badge-' + ${#strings.toLowerCase(txn.status)}"
+                              th:text="${txn.status}">APPROVED</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="report-section">
+        <h2>Security &amp; Decision Audit Trail</h2>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Actor</th>
+                    <th>Role</th>
+                    <th>Action</th>
+                    <th>Target</th>
+                    <th>Details</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="log : ${logs}">
+                    <td th:text="${#temporals.format(log.timestamp, 'yyyy-MM-dd HH:mm:ss')}">2026-01-01</td>
+                    <td th:text="${log.actorEmail}">admin@example.com</td>
+                    <td th:text="${log.actorRole}">ROLE_ADMIN</td>
+                    <td th:text="${log.action}">ACTION</td>
+                    <td th:text="${log.targetType} + ':' + ${log.targetId}">TXN</td>
+                    <td th:text="${log.details}">Details</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+</body>
+</html>
